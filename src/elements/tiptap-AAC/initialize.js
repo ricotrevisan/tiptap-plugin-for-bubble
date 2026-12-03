@@ -2261,8 +2261,8 @@ function buildEditor(properties, context, collaborationConfiguration, initialCon
             instance.data.debug("tried to use Mention extension, but mention_list is empty. Mention extension not loaded");
         } else {
             const suggestion_config = instance.data.configureSuggestion(instance, properties);
-            const mentionBaseUrl = typeof properties.mention_base_url === "string"
-                ? properties.mention_base_url.trim()
+            const mentionBaseUrl = typeof properties.mention_base_url === "string" && properties.mention_base_url.trim()
+                ? properties.mention_base_url
                 : "";
             extensions.push(
                 Mention.extend({
