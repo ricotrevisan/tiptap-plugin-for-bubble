@@ -2261,16 +2261,30 @@ function buildEditor(properties, context, collaborationConfiguration, initialCon
             instance.data.debug("tried to use Mention extension, but mention_list is empty. Mention extension not loaded");
         } else {
             const suggestion_config = instance.data.configureSuggestion(instance, properties);
+            const mentionBaseUrl = typeof properties.mention_base_url === "string" && properties.mention_base_url.trim()
+                ? properties.mention_base_url
+                : "";
             extensions.push(
-                Mention.configure({
+                Mention.extend({
+                    parseHTML() {
+                        return [
+                            { tag: `span[data-type="${this.name}"]` },
+                            { tag: `a[data-type="${this.name}"]`, priority: 60 },
+                        ];
+                    },
+                }).configure({
                     HTMLAttributes: {
                         class: "mention",
                     },
                     renderHTML({ options, node }) {
+                        const label = `${options.suggestion.char}${node.attrs.label ?? node.attrs.id}`;
+                        if (!mentionBaseUrl) {
+                            return ["span", options.HTMLAttributes, label];
+                        }
                         return [
                             "a",
-                            mergeAttributes({ href: `${properties.mention_base_url}${node.attrs.id}` }, options.HTMLAttributes),
-                            `${options.suggestion.char}${node.attrs.label ?? node.attrs.id}`,
+                            mergeAttributes({ href: `${mentionBaseUrl}${node.attrs.id}` }, options.HTMLAttributes),
+                            label,
                         ];
                     },
                     deleteTriggerWithBackspace: true,

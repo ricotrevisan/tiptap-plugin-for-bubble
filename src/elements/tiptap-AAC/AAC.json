@@ -2335,7 +2335,7 @@
     },
     "AEv": {
       "caption": "Base URL",
-      "doc": "generally `Website home URL/[users profile]` ",
+      "doc": "Optional URL prefix (for example `Website home URL/user/`). When set, mentions render as links; leave empty to render mentions as `<span>`.",
       "editor": "DynamicValue",
       "name": "mention_base_url",
       "optional": true,
