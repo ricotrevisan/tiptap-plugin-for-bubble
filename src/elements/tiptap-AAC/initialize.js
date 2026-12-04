@@ -758,16 +758,34 @@ try {
     // Helper to set initial content on a new (empty) collab document.
     // Called from both the provider's onSynced and the editor's onCreate,
     // because either can fire first depending on network timing.
+    instance.data.collabDestinationKey = function (config) {
+        return config ? [config.provider, config.url, config.app, config.document].join("|") : null;
+    };
+    // The seed for an empty shared document: a preserved snapshot as captured, otherwise the
+    // field's value now, not when setup ran (DEF-2259). Parsed like setup; invalid JSON keeps
+    // the setup value, and an empty field seeds nothing.
+    instance.data.collabSeed = function () {
+        if (instance.data._collabSeedIsSnapshot || instance.data._latestFieldContent === undefined) return instance.data.collabInitialContent;
+        const raw = instance.data._latestFieldContent;
+        if (!instance.data._latestContentIsJson) return raw || "";
+        try {
+            return raw?.trim() ? JSON.parse(raw) : "";
+        } catch {
+            return instance.data.collabInitialContent;
+        }
+    };
     instance.data.maybeSetCollabInitialContent = function () {
         if (!instance.data.collabHasSynced) return;
+        instance.data._collabSyncedKey = instance.data.collabDestinationKey(instance.data._currentCollaborationConfiguration);
         if (!instance.data.editor_is_ready) return;
-        if (!instance.data.collabInitialContent) return;
+        const seed = instance.data.collabSeed();
+        if (!seed) return;
         if (instance.data.collabInitialContentSet) return;
 
         if (instance.data.editor.isEmpty) {
             instance.data.debug("collab document is empty after sync — setting initial content");
             instance.data.collabInitialContentSet = true;
-            instance.data.editor.commands.setContent(instance.data.collabInitialContent);
+            instance.data.editor.commands.setContent(seed);
             instance.data.refreshTableOfContents();
         } else {
             instance.data.collabInitialContentSet = true; // prevent further checks
@@ -821,10 +839,11 @@ try {
         if (!instance.data._collabDocument) return;
         // Liveblocks owns and destroys its Y.Doc. Copy CRDT state (including
         // unsent operations), rather than reusing a provider-owned document.
-        // An empty editor that never synced holds nothing to keep: carrying it would seed the shared
-        // document empty (DEF-2259). Then seed from the current field instead. Text typed before the
-        // first sync is still carried.
-        if (instance.data.editor_is_ready && instance.data.editor && (instance.data.collabHasSynced || !instance.data.editor.isEmpty)) {
+        // An empty editor whose shared document never synced holds nothing to keep: carrying it would
+        // seed the shared document empty (DEF-2259); the current field seeds it instead. Text typed
+        // before the first sync, and a document that synced at least once, are still carried.
+        const everSynced = instance.data._collabSyncedKey === instance.data.collabDestinationKey(instance.data._currentCollaborationConfiguration);
+        if (instance.data.editor_is_ready && instance.data.editor && (everSynced || !instance.data.editor.isEmpty)) {
             instance.data._pendingRebuildContent = instance.data.editor.getJSON();
             instance.data._pendingRebuildInitialContent = instance.data.initialContent;
         }
@@ -1946,6 +1965,7 @@ function buildEditor(properties, context, collaborationConfiguration, initialCon
     // A runtime AI Toolkit toggle tears down the editor and rebuilds it with a
     // new schema. Rebuilding must not reset an unsaved local document back to
     // this element's initialContent property. Prefer the preserved snapshot.
+    instance.data._collabSeedIsSnapshot = !!instance.data._pendingRebuildContent;
     if (instance.data._pendingRebuildContent) {
         instance.data.initialContent = instance.data._pendingRebuildInitialContent ?? initialContent;
         content = instance.data._pendingRebuildContent;
