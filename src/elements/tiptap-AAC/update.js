@@ -11,6 +11,11 @@ const collaborationConfiguration = instance.data.collaborationConfiguration(prop
 instance.data._latestFieldContent = properties.bubble.auto_binding() ? properties.autobinding : properties.initialContent;
 instance.data._latestContentIsJson = !!properties.content_is_json;
 instance.data._latestFieldSeen = true;
+// A different requested shared destination drops the "has synced" marker even before setup can
+// run (for example while its credentials load), so returning later seeds from the field (DEF-2259).
+if (instance.data._collabSyncedKey && instance.data._collabSyncedKey !== instance.data.collabDestinationKey(collaborationConfiguration)) {
+    instance.data._collabSyncedKey = null;
+}
 const previousCollaboration = instance.data._currentCollaborationConfiguration;
 const collaborationChanged = previousCollaboration &&
     JSON.stringify(previousCollaboration) !== JSON.stringify(collaborationConfiguration);

@@ -759,7 +759,9 @@ try {
     // Called from both the provider's onSynced and the editor's onCreate,
     // because either can fire first depending on network timing.
     instance.data.collabDestinationKey = function (config) {
-        return config ? [config.provider, config.url, config.app, config.document].join("|") : null;
+        if (!config || !config.active) return null;
+        // A Liveblocks public key identifies a project, like the rebuild logic in update.js.
+        return [config.provider, config.url, config.app, config.document, config.provider === "liveblocks" ? config.credential : ""].join("|");
     };
     // The seed for an empty shared document: a preserved snapshot as captured, otherwise the
     // field's value now, not when setup ran (DEF-2259). Once update() has seen the field, its
@@ -783,8 +785,21 @@ try {
         const seed = instance.data.collabSeed();
         if (!seed) {
             // A shared document that already has content is never seeded later (a user may clear
-            // it). An empty document with an empty field waits: the field may still be loading.
-            if (!instance.data.editor.isEmpty) instance.data.collabInitialContentSet = true;
+            // it). An empty document with an empty field waits, because the field may still be
+            // loading, but only while it stays untouched: its first content ends the wait.
+            const editor = instance.data.editor;
+            if (!editor.isEmpty) instance.data.collabInitialContentSet = true;
+            else if (instance.data._seedWatchEditor !== editor) {
+                instance.data._seedWatchEditor = editor;
+                const onUpdate = () => {
+                    if (instance.data.editor !== editor || instance.data.collabInitialContentSet) return editor.off("update", onUpdate);
+                    if (instance.data.collabHasSynced && !editor.isEmpty) {
+                        instance.data.collabInitialContentSet = true;
+                        editor.off("update", onUpdate);
+                    }
+                };
+                editor.on("update", onUpdate);
+            }
             return;
         }
 
