@@ -793,7 +793,8 @@ try {
                 instance.data._seedWatchEditor = editor;
                 const onUpdate = () => {
                     if (instance.data.editor !== editor || instance.data.collabInitialContentSet) return editor.off("update", onUpdate);
-                    if (instance.data.collabHasSynced && !editor.isEmpty) {
+                    // Armed only after the first sync: any content since then counts, connected or not.
+                    if (!editor.isEmpty) {
                         instance.data.collabInitialContentSet = true;
                         editor.off("update", onUpdate);
                     }
