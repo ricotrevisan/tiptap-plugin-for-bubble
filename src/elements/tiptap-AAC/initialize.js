@@ -821,7 +821,10 @@ try {
         if (!instance.data._collabDocument) return;
         // Liveblocks owns and destroys its Y.Doc. Copy CRDT state (including
         // unsent operations), rather than reusing a provider-owned document.
-        if (instance.data.editor_is_ready && instance.data.editor) {
+        // An empty editor that never synced holds nothing to keep: carrying it would seed the shared
+        // document empty (DEF-2259). Then seed from the current field instead. Text typed before the
+        // first sync is still carried.
+        if (instance.data.editor_is_ready && instance.data.editor && (instance.data.collabHasSynced || !instance.data.editor.isEmpty)) {
             instance.data._pendingRebuildContent = instance.data.editor.getJSON();
             instance.data._pendingRebuildInitialContent = instance.data.initialContent;
         }

@@ -200,7 +200,14 @@ if (
         instance.data.editor.commands.setTextSelection({ from: newFrom, to: newTo });
         instance.data.refreshTableOfContents();
     } else {
+        // Never overwrite the shared document, but remember the latest value: a shared document
+        // that has not been seeded yet (a retry or a provider switch) must start from the
+        // current field, not the value this element had when the page loaded (DEF-2259).
         instance.data.debug("initialContent has changed but collaboration is active -- not updating content");
+        instance.data.initialContent = properties.initialContent;
+        if (!instance.data.collabInitialContentSet) {
+            instance.data.collabInitialContent = properties.content_is_json ? JSON.parse(properties.initialContent) : properties.initialContent;
+        }
     }
 }
 
