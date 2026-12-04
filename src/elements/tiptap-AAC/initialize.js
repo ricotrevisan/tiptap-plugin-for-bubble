@@ -762,25 +762,31 @@ try {
         return config ? [config.provider, config.url, config.app, config.document].join("|") : null;
     };
     // The seed for an empty shared document: a preserved snapshot as captured, otherwise the
-    // field's value now, not when setup ran (DEF-2259). Parsed like setup; invalid JSON keeps
-    // the setup value, and an empty field seeds nothing.
+    // field's value now, not when setup ran (DEF-2259). Once update() has seen the field, its
+    // value wins: empty or undefined seeds nothing, and invalid JSON seeds nothing rather than
+    // older content.
     instance.data.collabSeed = function () {
-        if (instance.data._collabSeedIsSnapshot || instance.data._latestFieldContent === undefined) return instance.data.collabInitialContent;
+        if (instance.data._collabSeedIsSnapshot || !instance.data._latestFieldSeen) return instance.data.collabInitialContent;
         const raw = instance.data._latestFieldContent;
         if (!instance.data._latestContentIsJson) return raw || "";
         try {
             return raw?.trim() ? JSON.parse(raw) : "";
         } catch {
-            return instance.data.collabInitialContent;
+            return "";
         }
     };
     instance.data.maybeSetCollabInitialContent = function () {
         if (!instance.data.collabHasSynced) return;
         instance.data._collabSyncedKey = instance.data.collabDestinationKey(instance.data._currentCollaborationConfiguration);
         if (!instance.data.editor_is_ready) return;
-        const seed = instance.data.collabSeed();
-        if (!seed) return;
         if (instance.data.collabInitialContentSet) return;
+        const seed = instance.data.collabSeed();
+        if (!seed) {
+            // A shared document that already has content is never seeded later (a user may clear
+            // it). An empty document with an empty field waits: the field may still be loading.
+            if (!instance.data.editor.isEmpty) instance.data.collabInitialContentSet = true;
+            return;
+        }
 
         if (instance.data.editor.isEmpty) {
             instance.data.debug("collab document is empty after sync — setting initial content");
@@ -1111,6 +1117,10 @@ try {
     function maybeSetupCollaboration(instance, properties, options, extensions) {
         if (!properties.collab_active) return;
         instance.data.debug("collaboration is active, provider:", properties.collabProvider);
+        // A different shared destination starts without the "has synced" marker (DEF-2259); a retry
+        // of the same destination keeps it.
+        const destination = instance.data.collabDestinationKey(instance.data._currentCollaborationConfiguration);
+        if (instance.data._collabSyncedKey !== destination) instance.data._collabSyncedKey = null;
         // Store initial content before removing — used to populate new (empty) collab documents
         instance.data.collabInitialContent = options.content;
         instance.data.collabHasSynced = false;

@@ -10,6 +10,7 @@ const collaborationConfiguration = instance.data.collaborationConfiguration(prop
 // Kept apart from instance.data.initialContent, which detects record switches.
 instance.data._latestFieldContent = properties.bubble.auto_binding() ? properties.autobinding : properties.initialContent;
 instance.data._latestContentIsJson = !!properties.content_is_json;
+instance.data._latestFieldSeen = true;
 const previousCollaboration = instance.data._currentCollaborationConfiguration;
 const collaborationChanged = previousCollaboration &&
     JSON.stringify(previousCollaboration) !== JSON.stringify(collaborationConfiguration);
