@@ -10,7 +10,7 @@ Plugin-specific facts:
 - Buildprint profile: `ricowtf`. Run every command as `BUILDPRINT_PROFILE=ricowtf buildprint ...`.
 - Dev app: `tiptap-plugin` uses the plugin development version (Testing). Plugin changes immediately update this app; refresh the app/editor when needed to expose new fields.
 - Run-mode login (not a real secret): **tippy** / **tappy**
-- Public demo: `https://nocode-to-knowcode.bubbleapps.io/version-test/tiptap-demo`. It runs the released plugin version and shows off the plugin in simple user-facing language, assuming a medior Bubble developer. Buildprint cannot access `nocode-to-knowcode` (Bubble free plan). Edit it in the Bubble editor, and copy new sections over from `tiptap-plugin` (see the skill's "Public demo pages").
+- Public demo: `https://nocode-to-knowcode.bubbleapps.io/version-test/tiptap-demo`. It runs the released plugin version and shows off the plugin in simple user-facing language, assuming a medior Bubble developer. For this free app, follow the skill's "Public demo pages" workflow (Bubble's official MCP; editor fallback).
 - Development test page: `tiptap-demo` in `tiptap-plugin` — one page, each demo is a reusable — `https://tippy:tappy@tiptap-plugin.bubbleapps.io/version-test/tiptap-demo`. It uses the development plugin version.
 - In every Bubble editor element, always set **File uploads enabled** to an explicit option (`yes` or `no`); never leave it empty.
 
