@@ -758,16 +758,56 @@ try {
     // Helper to set initial content on a new (empty) collab document.
     // Called from both the provider's onSynced and the editor's onCreate,
     // because either can fire first depending on network timing.
+    instance.data.collabDestinationKey = function (config) {
+        if (!config || !config.active) return null;
+        // A Liveblocks public key identifies a project, like the rebuild logic in update.js.
+        return [config.provider, config.url, config.app, config.document, config.provider === "liveblocks" ? config.credential : ""].join("|");
+    };
+    // The seed for an empty shared document: a preserved snapshot as captured, otherwise the
+    // field's value now, not when setup ran (DEF-2259). Once update() has seen the field, its
+    // value wins: empty or undefined seeds nothing, and invalid JSON seeds nothing rather than
+    // older content.
+    instance.data.collabSeed = function () {
+        if (instance.data._collabSeedIsSnapshot || !instance.data._latestFieldSeen) return instance.data.collabInitialContent;
+        const raw = instance.data._latestFieldContent;
+        if (!instance.data._latestContentIsJson) return raw || "";
+        try {
+            return raw?.trim() ? JSON.parse(raw) : "";
+        } catch {
+            return "";
+        }
+    };
     instance.data.maybeSetCollabInitialContent = function () {
         if (!instance.data.collabHasSynced) return;
+        instance.data._collabSyncedKey = instance.data.collabDestinationKey(instance.data._currentCollaborationConfiguration);
         if (!instance.data.editor_is_ready) return;
-        if (!instance.data.collabInitialContent) return;
         if (instance.data.collabInitialContentSet) return;
+        const seed = instance.data.collabSeed();
+        if (!seed) {
+            // A shared document that already has content is never seeded later (a user may clear
+            // it). An empty document with an empty field waits, because the field may still be
+            // loading, but only while it stays untouched: its first content ends the wait.
+            const editor = instance.data.editor;
+            if (!editor.isEmpty) instance.data.collabInitialContentSet = true;
+            else if (instance.data._seedWatchEditor !== editor) {
+                instance.data._seedWatchEditor = editor;
+                const onUpdate = () => {
+                    if (instance.data.editor !== editor || instance.data.collabInitialContentSet) return editor.off("update", onUpdate);
+                    // Armed only after the first sync: any content since then counts, connected or not.
+                    if (!editor.isEmpty) {
+                        instance.data.collabInitialContentSet = true;
+                        editor.off("update", onUpdate);
+                    }
+                };
+                editor.on("update", onUpdate);
+            }
+            return;
+        }
 
         if (instance.data.editor.isEmpty) {
             instance.data.debug("collab document is empty after sync — setting initial content");
             instance.data.collabInitialContentSet = true;
-            instance.data.editor.commands.setContent(instance.data.collabInitialContent);
+            instance.data.editor.commands.setContent(seed);
             instance.data.refreshTableOfContents();
         } else {
             instance.data.collabInitialContentSet = true; // prevent further checks
@@ -821,7 +861,11 @@ try {
         if (!instance.data._collabDocument) return;
         // Liveblocks owns and destroys its Y.Doc. Copy CRDT state (including
         // unsent operations), rather than reusing a provider-owned document.
-        if (instance.data.editor_is_ready && instance.data.editor) {
+        // An empty editor whose shared document never synced holds nothing to keep: carrying it would
+        // seed the shared document empty (DEF-2259); the current field seeds it instead. Text typed
+        // before the first sync, and a document that synced at least once, are still carried.
+        const everSynced = instance.data._collabSyncedKey === instance.data.collabDestinationKey(instance.data._currentCollaborationConfiguration);
+        if (instance.data.editor_is_ready && instance.data.editor && (everSynced || !instance.data.editor.isEmpty)) {
             instance.data._pendingRebuildContent = instance.data.editor.getJSON();
             instance.data._pendingRebuildInitialContent = instance.data.initialContent;
         }
@@ -1089,6 +1133,10 @@ try {
     function maybeSetupCollaboration(instance, properties, options, extensions) {
         if (!properties.collab_active) return;
         instance.data.debug("collaboration is active, provider:", properties.collabProvider);
+        // A different shared destination starts without the "has synced" marker (DEF-2259); a retry
+        // of the same destination keeps it.
+        const destination = instance.data.collabDestinationKey(instance.data._currentCollaborationConfiguration);
+        if (instance.data._collabSyncedKey !== destination) instance.data._collabSyncedKey = null;
         // Store initial content before removing — used to populate new (empty) collab documents
         instance.data.collabInitialContent = options.content;
         instance.data.collabHasSynced = false;
@@ -1943,6 +1991,7 @@ function buildEditor(properties, context, collaborationConfiguration, initialCon
     // A runtime AI Toolkit toggle tears down the editor and rebuilds it with a
     // new schema. Rebuilding must not reset an unsaved local document back to
     // this element's initialContent property. Prefer the preserved snapshot.
+    instance.data._collabSeedIsSnapshot = !!instance.data._pendingRebuildContent;
     if (instance.data._pendingRebuildContent) {
         instance.data.initialContent = instance.data._pendingRebuildInitialContent ?? initialContent;
         content = instance.data._pendingRebuildContent;
