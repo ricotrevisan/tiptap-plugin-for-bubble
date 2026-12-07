@@ -120,6 +120,10 @@
       "name": "2.11.2-preserve",
       "url": "//meta-q.cdn.bubble.io/f1751452274360x126917333554564580/dist.js"
     },
+    "AID": {
+      "name": "dist-deps-20261207-bf84fba07031.js",
+      "url": "//meta-q.cdn.bubble.io/f1796625437514x915645954000302100/dist-deps-20261207-bf84fba07031.js"
+    },
     "AHC": {
       "name": "dist.js",
       "url": "//meta-q.cdn.bubble.io/f1772704649475x217384684040156540/dist.js"
@@ -3317,7 +3321,7 @@
       },
       "has_reset_fn": false,
       "headers": {
-        "snippet": "<script src=\"//meta-q.cdn.bubble.io/f1796244666495x400967918227431360/dist-v4.20.4-deps-93544a3ab201.js\" defer></script>\n\n<script\n    src=\"https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js\"\n    integrity=\"sha256-qXBd/EfAdjOA2FGrGAG+b3YBn2tn5A6bhz+LSgYD96k=\"\n    crossorigin=\"anonymous\"\n    defer\n></script>\n\n<!-- Tippy styles -->\n<link\n    rel=\"stylesheet\"\n    href=\"https://cdnjs.cloudflare.com/ajax/libs/tippy.js/6.3.7/themes/light-border.min.css\"\n    integrity=\"sha512-DiG+GczLaoJczcpFjhVy4sWA1rheh0I6zmlEc+ax7vrq2y/qTg80RtxDOueLcwBrC80IsiQapIgTi++lcGHPLg==\"\n    crossorigin=\"anonymous\"\n    referrerpolicy=\"no-referrer\"\n/>\n<link\n    rel=\"stylesheet\"\n    href=\"https://cdnjs.cloudflare.com/ajax/libs/tippy.js/6.3.7/themes/light.min.css\"\n    integrity=\"sha512-zpbTFOStBclqD3+SaV5Uz1WAKh9d2/vOtaFYpSLkosymyJKnO+M4vu2CK2U4ZjkRCJ7+RvLnISpNrCfJki5JXA==\"\n    crossorigin=\"anonymous\"\n    referrerpolicy=\"no-referrer\"\n/>\n<link\n    rel=\"stylesheet\"\n    href=\"https://cdnjs.cloudflare.com/ajax/libs/tippy.js/6.3.7/themes/material.min.css\"\n    integrity=\"sha512-R8oUfFYCO11afzYKUhovrP+cajy9JF0iRRHbuk16gPYstVj9McxsE/D8wnH2l0aBKuhnkAd6VMLiTFV1Bp+zKA==\"\n    crossorigin=\"anonymous\"\n    referrerpolicy=\"no-referrer\"\n/>\n<link\n    rel=\"stylesheet\"\n    href=\"https://cdnjs.cloudflare.com/ajax/libs/tippy.js/6.3.7/themes/translucent.min.css\"\n    integrity=\"sha512-MkXwkRGjkxAMeA0Kma3nhRs2CxojMPMv5kgP+y9OcIQkXOTPGyxmjPPddHPov59evYXjcC5B5hM4yUQ5n49Yog==\"\n    crossorigin=\"anonymous\"\n    referrerpolicy=\"no-referrer\"\n/>\n"
+        "snippet": "<script src=\"//meta-q.cdn.bubble.io/f1796625437514x915645954000302100/dist-deps-20261207-bf84fba07031.js\" defer></script>\n\n<script\n    src=\"https://cdn.jsdelivr.net/npm/lodash@4.17.21/lodash.min.js\"\n    integrity=\"sha256-qXBd/EfAdjOA2FGrGAG+b3YBn2tn5A6bhz+LSgYD96k=\"\n    crossorigin=\"anonymous\"\n    defer\n></script>\n\n<!-- Tippy styles -->\n<link\n    rel=\"stylesheet\"\n    href=\"https://cdnjs.cloudflare.com/ajax/libs/tippy.js/6.3.7/themes/light-border.min.css\"\n    integrity=\"sha512-DiG+GczLaoJczcpFjhVy4sWA1rheh0I6zmlEc+ax7vrq2y/qTg80RtxDOueLcwBrC80IsiQapIgTi++lcGHPLg==\"\n    crossorigin=\"anonymous\"\n    referrerpolicy=\"no-referrer\"\n/>\n<link\n    rel=\"stylesheet\"\n    href=\"https://cdnjs.cloudflare.com/ajax/libs/tippy.js/6.3.7/themes/light.min.css\"\n    integrity=\"sha512-zpbTFOStBclqD3+SaV5Uz1WAKh9d2/vOtaFYpSLkosymyJKnO+M4vu2CK2U4ZjkRCJ7+RvLnISpNrCfJki5JXA==\"\n    crossorigin=\"anonymous\"\n    referrerpolicy=\"no-referrer\"\n/>\n<link\n    rel=\"stylesheet\"\n    href=\"https://cdnjs.cloudflare.com/ajax/libs/tippy.js/6.3.7/themes/material.min.css\"\n    integrity=\"sha512-R8oUfFYCO11afzYKUhovrP+cajy9JF0iRRHbuk16gPYstVj9McxsE/D8wnH2l0aBKuhnkAd6VMLiTFV1Bp+zKA==\"\n    crossorigin=\"anonymous\"\n    referrerpolicy=\"no-referrer\"\n/>\n<link\n    rel=\"stylesheet\"\n    href=\"https://cdnjs.cloudflare.com/ajax/libs/tippy.js/6.3.7/themes/translucent.min.css\"\n    integrity=\"sha512-MkXwkRGjkxAMeA0Kma3nhRs2CxojMPMv5kgP+y9OcIQkXOTPGyxmjPPddHPov59evYXjcC5B5hM4yUQ5n49Yog==\"\n    crossorigin=\"anonymous\"\n    referrerpolicy=\"no-referrer\"\n/>\n"
       },
       "icon": "ion-chatbox-working",
       "property_applications": {
