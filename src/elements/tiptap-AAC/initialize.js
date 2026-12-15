@@ -3291,6 +3291,7 @@ function buildEditor(properties, context, collaborationConfiguration, initialCon
         content: content,
         extensions: extensions,
         parseOptions: parseOptions,
+        editorProps: properties.ext_table ? { clipboardTextParser: window.tiptap.markdownTablePaste } : {},
         injectCSS: true,
         onCreate({ editor }) {
             if (editor !== instance.data.editor || editor.isDestroyed) return;
