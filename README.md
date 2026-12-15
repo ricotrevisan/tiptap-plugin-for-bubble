@@ -13,7 +13,7 @@ Bubble's built-in rich text editor is limited. This plugin gives you:
 - **Full formatting** — Bold, italic, underline, strikethrough, highlight, text color, font family, font size, subscript, superscript
 - **Structure** — Headings (H1–H6), blockquotes, code blocks, horizontal rules, collapsible details/accordion sections
 - **Lists** — Bullet, numbered, and task/checklist lists with indent/outdent
-- **Tables** — Insert, resize, merge/split cells, toggle header rows and columns. Paste a standalone Markdown pipe table as plain text to create an editable table, including inside a list. Use the same number of cells on each line; mixed or uneven rows stay as text.
+- **Tables** — Insert, resize, merge/split cells, toggle header rows and columns. Paste a standalone Markdown pipe table, including text copied from the editor, to create an editable table. Or type a header and separator on consecutive lines (for example, `| one | two |` then `| - | - |`) and press Enter to start the first data row. Use the same number of cells on each line; mixed or uneven rows stay as text.
 - **Media** — Images (inline or block) and YouTube embeds
 - **Links** — With custom styling and configurable protocols
 - **Math** — LaTeX formulas inline or as blocks, edited from your own Bubble popup
