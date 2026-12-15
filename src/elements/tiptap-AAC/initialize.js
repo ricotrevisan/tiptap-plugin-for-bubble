@@ -2380,7 +2380,7 @@ function buildEditor(properties, context, collaborationConfiguration, initialCon
                 lastColumnResizable: properties.table_lastColumnResizable !== false,
                 allowTableNodeSelection: properties.table_allowNodeSelection || false,
             }),
-            TableRow, TableHeader, TableCell
+            TableRow, TableHeader, TableCell, window.tiptap.MarkdownTable
         );
     }
     if (properties.ext_image) {
@@ -3291,7 +3291,6 @@ function buildEditor(properties, context, collaborationConfiguration, initialCon
         content: content,
         extensions: extensions,
         parseOptions: parseOptions,
-        editorProps: properties.ext_table ? { clipboardTextParser: window.tiptap.markdownTablePaste } : {},
         injectCSS: true,
         onCreate({ editor }) {
             if (editor !== instance.data.editor || editor.isDestroyed) return;
