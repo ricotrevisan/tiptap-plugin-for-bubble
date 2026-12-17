@@ -14,7 +14,7 @@
     "license": "ISC",
     "description": "Libraries for Bubble.io plugin for Tiptap",
     "dependencies": {
-        "@hocuspocus/provider": "^4.10.0",
+        "@hocuspocus/provider": "^4.11.0",
         "@liveblocks/client": "^3.25.2",
         "@liveblocks/yjs": "^3.25.2",
         "@tiptap/ai-toolkit": "^0.5.0",
@@ -75,13 +75,13 @@
         "@tiptap/pm": "3.31.3",
         "@tiptap/suggestion": "3.31.3",
         "@tiptap/y-tiptap": "3.3.2",
-        "markdown-it": "14.3.3",
+        "markdown-it": "15.1.0",
         "tippy.js": "^6.3.7",
         "tiptap-extension-resizable": "^1.1.1",
         "yjs": "^13.6.33"
     },
     "devDependencies": {
-        "@hocuspocus/server": "4.10.0",
+        "@hocuspocus/server": "4.11.0",
         "@playwright/test": "1.66.0",
         "@rico/bubble-element-test-harness": "file:vendor/rico-bubble-element-test-harness-0.1.0.tgz",
         "@tiptap/starter-kit": "3.31.3",
