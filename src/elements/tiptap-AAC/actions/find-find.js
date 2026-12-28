@@ -33,12 +33,11 @@ if (isNewSearch) {
 
     if (direction === "previous") {
         editor.commands.goToPreviousResult();
-    } else {
-        const firstResult = editor.storage.findAndReplace.results[0];
-        if (firstResult) {
-            editor.commands.setTextSelection(firstResult);
-            editor.view.dispatch(editor.state.tr.scrollIntoView());
+        if (editor.storage.findAndReplace.results.length > 1) {
+            editor.commands.goToPreviousResult();
         }
+    } else {
+        editor.commands.goToNextResult();
     }
 } else if (direction === "previous") {
     editor.commands.goToPreviousResult();
