@@ -2440,7 +2440,21 @@ function buildEditor(properties, context, collaborationConfiguration, initialCon
                     });
                     return link;
                 };
-                return [...(this.parent?.() || []), new Plugin({
+                const parentPlugins = (this.parent?.() || []).map((plugin) => {
+                    if (!plugin.key?.startsWith("autolink$") || !plugin.spec?.appendTransaction) return plugin;
+                    const appendTransaction = plugin.spec.appendTransaction;
+                    return new Plugin({
+                        ...plugin.spec,
+                        appendTransaction(transactions, oldState, newState) {
+                            // Tiptap >= 3.35 unlinks trailing whitespace in autolink's
+                            // appendTransaction; keep spaces linked while actively typing
+                            // a link (WTF-262).
+                            if (typingLinkKey.getState(newState)) return null;
+                            return appendTransaction.call(this, transactions, oldState, newState);
+                        },
+                    });
+                });
+                return [...parentPlugins, new Plugin({
                     key: typingLinkKey,
                     state: {
                         init: () => null,
@@ -2455,8 +2469,10 @@ function buildEditor(properties, context, collaborationConfiguration, initialCon
                             }
                             if (!newState.selection.empty) return null;
                             // Paste, drop, cut, remote collaboration edits and IME
-                            // composition are not handled here.
-                            if (tr.getMeta("uiEvent") || tr.getMeta("addToHistory") === false || tr.getMeta("composition")) return null;
+                            // composition are not handled here. ProseMirror >= 1.46 marks
+                            // ordinary DOM typing/Backspace with uiEvent: "input".
+                            const uiEvent = tr.getMeta("uiEvent");
+                            if ((uiEvent && uiEvent !== "input") || tr.getMeta("addToHistory") === false || tr.getMeta("composition")) return null;
                             // Only one text edit (typing, Backspace, an input rule); not
                             // mentions, images or several changes at once.
                             const step = tr.steps.length === 1 && tr.steps[0].toJSON();
